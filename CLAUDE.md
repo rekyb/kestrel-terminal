@@ -22,8 +22,9 @@ powershell -File scripts/check-no-network.ps1 # privacy gate, must print "privac
 
 CI (`.github/workflows/ci.yml`, windows-latest) runs fmt, clippy, test and the privacy check.
 Run all four before saying a change is done. GitHub Actions are pinned to a full commit SHA
-with the tag in a comment (SonarCloud fails the PR otherwise), and workflows keep `permissions: contents: read`. Performance budgets are checked by
-`scripts/bench.ps1` (added in M1 Task 12) against a release build.
+with the tag in a comment (SonarCloud fails the PR otherwise), and workflows keep
+`permissions: contents: read`. Performance budgets are checked by `scripts/bench.ps1`
+(added in M1 Task 12) against a release build.
 
 ## Architecture
 
@@ -42,9 +43,19 @@ Cargo workspace, `crates/*`, shared versions in the root `[workspace.dependencie
 
 Keep that boundary: logic that can be tested without a window goes in the lower crates.
 
+## Performance
+
+Before designing or writing a function on a hot path (PTY read, byte scan, parse, snapshot, render,
+key input, startup, anything per frame or per cell), read `docs/performance.md` and design against
+its numbered rules. Name the rules a design relies on in the plan or PR ("P2, P11, P18"), and record
+before/after numbers for any change that claims to be faster (P38). Off the hot paths, clarity wins.
+
 ## Rust rules
 
-- No `unwrap()`, `expect()` or unchecked slice indexing outside tests. Propagate with `?`.
+Code style lives in `.claude/rules/rust-style.md`; it loads automatically when a `.rs` or
+`Cargo.toml` file is opened. Read it before writing Rust if it has not loaded. The non-negotiables:
+
+- No `unwrap()`, `expect()` or unchecked slice indexing on external input. Propagate with `?`.
 - Never discard a `Result` with `let _ =`. Handle it, propagate it, or log it explicitly.
 - Library crates return `thiserror` error enums; only `kestrel-app` may use `anyhow`.
 - No `mod.rs` files: use `src/foo.rs` next to `src/foo/`.
