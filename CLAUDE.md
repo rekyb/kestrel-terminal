@@ -21,7 +21,8 @@ powershell -File scripts/check-no-network.ps1 # privacy gate, must print "privac
 ```
 
 CI (`.github/workflows/ci.yml`, windows-latest) runs fmt, clippy, test and the privacy check.
-Run all four before saying a change is done. Performance budgets are checked by
+Run all four before saying a change is done. GitHub Actions are pinned to a full commit SHA
+with the tag in a comment (SonarCloud fails the PR otherwise), and workflows keep `permissions: contents: read`. Performance budgets are checked by
 `scripts/bench.ps1` (added in M1 Task 12) against a release build.
 
 ## Architecture
