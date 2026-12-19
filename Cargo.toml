@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+kestrel-pty = { path = "crates/kestrel-pty" }
+kestrel-term = { path = "crates/kestrel-term" }
+kestrel-config = { path = "crates/kestrel-config" }
+gpui = "=0.3.0"
+gpui_platform = "=0.3.0"
+alacritty_terminal = "0.26"
+portable-pty = "0.9"
+async-channel = "2"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+notify = "8"
+dirs = "6"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true
